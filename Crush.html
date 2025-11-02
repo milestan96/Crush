@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Do you love me?</title>
+  <style>
+    :root{
+      --bg1:#ffd6e8;
+      --bg2:#ffb3d1;
+      --accent:#ff5c9e;
+      --card:#fff0f5;
+    }
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+    .card{
+      background:rgba(255,255,255,0.65);
+      backdrop-filter:blur(6px);
+      border-radius:20px;
+      padding:36px 32px;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.08);
+      max-width:520px;width:100%;
+    }
+    h1{margin:0 0 12px;font-size:28px;color:#6b1b4a}
+    p.lead{margin:0 0 22px;color:#7a2a52}
+
+    .choices{
+      display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap
+    }
+    button.choice{
+      --base-size:18px;
+      display:inline-flex;align-items:center;gap:10px;justify-content:center;
+      padding:14px 22px;border-radius:14px;border:none;cursor:pointer;
+      font-size:var(--base-size);font-weight:700;transition:transform 380ms cubic-bezier(.2,.9,.2,1),opacity 300ms,box-shadow 300ms;
+      transform-origin:center center;box-shadow:0 6px 18px rgba(107,27,74,0.12);
+      background:linear-gradient(180deg, #fff 0%, var(--card) 100%);
+      color:#6b1b4a;min-width:140px
+    }
+    button.choice:active{transform:translateY(2px)}
+    button.choice.small{opacity:0.85}
+
+    .yes{border:2px solid rgba(255,92,158,0.12)}
+    .no{border:2px solid rgba(0,0,0,0.04)}
+
+    .hint{margin-top:18px;color:#7a2a52;font-size:14px}
+
+    .hearts{
+      pointer-events:none;position:absolute;inset:0;overflow:hidden;border-radius:30px
+    }
+    .hearts i{position:absolute;font-style:normal;opacity:0;transform:translateY(20px) scale(0.6);animation:floatUp 2400ms linear forwards}
+    @keyframes floatUp{
+      0%{opacity:0;transform:translateY(20px) scale(0.6)}
+      10%{opacity:1}
+      100%{opacity:0;transform:translateY(-180px) scale(1)}
+    }
+
+    @media (max-width:420px){
+      .card{padding:24px}
+      button.choice{min-width:120px;padding:12px 16px}
+      h1{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="mainCard" role="main" aria-labelledby="q">
+    <h1 id="q">Do you love me? <span aria-hidden="true">💖</span></h1>
+    <p class="lead">Pick an answer — watch what happens! <span aria-hidden="true">😊💌</span></p>
+
+    <div class="choices">
+      <button class="choice yes" id="yesBtn" aria-pressed="false">Yes <span aria-hidden="true">❤️</span></button>
+      <button class="choice no" id="noBtn" aria-pressed="false">No <span aria-hidden="true">💔</span></button>
+    </div>
+
+    <div class="hint">Tip: click "No" and see the magic 😉</div>
+
+    <div class="hearts" id="hearts"></div>
+  </div>
+
+  <script>
+    const yes = document.getElementById('yesBtn');
+    const no = document.getElementById('noBtn');
+    const hearts = document.getElementById('hearts');
+
+    let yesScale = 1;
+    let noScale = 1;
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function applyScales(){
+      yes.style.transform = `scale(${yesScale})`;
+      no.style.transform = `scale(${noScale})`;
+      yes.style.fontSize = `${clamp(18 * yesScale, 14, 46)}px`;
+      no.style.fontSize = `${clamp(18 * noScale, 12, 40)}px`;
+      yes.setAttribute('aria-pressed', yesScale > noScale);
+      no.setAttribute('aria-pressed', noScale > yesScale);
+      no.classList.toggle('small', noScale < 0.6);
+    }
+
+    function spawnHeart(x, y, emoji = '💖'){
+      const i = document.createElement('i');
+      i.textContent = emoji;
+      i.style.left = (x - 12) + 'px';
+      i.style.top = (y - 12) + 'px';
+      const dur = 1600 + Math.random()*1200;
+      i.style.animationDuration = dur + 'ms';
+      hearts.appendChild(i);
+      setTimeout(()=> i.remove(), dur+50);
+    }
+
+    yes.addEventListener('click', () => {
+      window.location.href = 'love.html';
+    });
+
+    no.addEventListener('click', () => {
+      noScale = clamp(noScale - 0.18, 0.18, 3.2);
+      yesScale = clamp(yesScale + 0.22, 0.5, 4.0);
+      applyScales();
+      const r = no.getBoundingClientRect();
+      for(let i=0;i<4;i++){
+        setTimeout(()=> spawnHeart(r.left + r.width*Math.random(), r.top + r.height*Math.random(), ['💔','😢'][Math.floor(Math.random()*2)]), i*90);
+      }
+      if(noScale <= 0.25){
+        no.style.transition = 'transform 220ms cubic-bezier(.4,.2,.2,1), opacity 220ms';
+        no.style.opacity = 0.14;
+      }
+    });
+
+    applyScales();
+
+    document.addEventListener('keydown', (e) => {
+      if(e.key.toLowerCase() === 'y') yes.click();
+      if(e.key.toLowerCase() === 'n') no.click();
+    });
+  </script>
+</body>
+</html>
